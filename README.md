@@ -22,15 +22,18 @@ The existing Streamlit weather dashboard remains available alongside the
    for generation. Save the secrets and reboot the app. Do not put the key in
    GitHub source, commit it to `.streamlit/secrets.toml`, or paste it into a
    public issue.
-5. In the studio, fetch current official NWS data and generate the script.
-   Run **Test mode — free preflight, no video** first. It checks NWS access,
-   the date-specific script, and FFmpeg prerequisites without making Veo calls
-   or creating sample media.
-6. To produce real scenes, select **Real video generation — Veo API** and click
+5. In the studio, fetch current official NWS data. For a free actual video,
+   select **Free official-NWS graphics video — no Veo** and click
+   **CREATE FREE OFFICIAL-DATA VIDEO**. It renders text/graphics from fetched
+   NWS records only; it creates no AI scenes, fake radar, or invented weather.
+   The export is still subject to the Cloud runtime's FFmpeg availability.
+6. **Test mode — free preflight, no video** checks NWS access, the date-specific
+   script, and FFmpeg prerequisites without making Veo calls or creating media.
+7. To produce cinematic AI scenes, select **Real video generation — Veo API** and click
    **GENERATE REAL AI SCENES**. Veo needs an enabled Google project, a valid API
    key, model access, and any required billing/quota. This runs seven real
    scene-generation requests and may incur charges.
-7. Preview the generated clips, then click **ASSEMBLE FINAL 50-SECOND VIDEO**.
+8. Preview the generated clips, then click **ASSEMBLE FINAL 50-SECOND VIDEO**.
    The download control appears only after FFprobe confirms an MP4 container,
    H.264, 1080×1920, 50-second duration, and no audio stream.
 

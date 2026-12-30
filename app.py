@@ -17,8 +17,12 @@ from script_generator import (
     periods_for_event,
     script_word_count,
 )
-from video_editor import VideoAssemblyError, assemble_video
-from video_editor import check_video_toolchain
+from video_editor import (
+    VideoAssemblyError,
+    assemble_official_graphics_video,
+    assemble_video,
+    check_video_toolchain,
+)
 from video_generator import (
     DEFAULT_MODEL,
     SCENE_COUNT,
@@ -232,11 +236,16 @@ if too_many_cities:
 
 production_mode = st.radio(
     "PRODUCTION MODE",
-    ("Test mode — free preflight, no video", "Real video generation — Veo API"),
+    (
+        "Test mode — free preflight, no video",
+        "Free official-NWS graphics video — no Veo",
+        "Real video generation — Veo API",
+    ),
     horizontal=True,
     key="studio_production_mode",
 )
 test_mode = production_mode.startswith("Test mode")
+free_graphics_mode = production_mode.startswith("Free official-NWS")
 if test_mode:
     st.info(
         "Free preflight: checks official NWS data, the dated script, and the "
@@ -259,6 +268,7 @@ if st.button(
         st.session_state.pop("studio_script_locations", None)
         st.session_state.pop("studio_scenes", None)
         st.session_state.pop("studio_video", None)
+        st.session_state.pop("studio_free_video", None)
     except (NWSDataError, requests.RequestException, ValueError) as error:
         st.error(f"Official NWS data could not be fetched: {error}")
 
@@ -443,6 +453,53 @@ if test_mode:
             if script_ready:
                 with st.expander("Preflight broadcast script"):
                     st.text(preflight["script"])
+elif free_graphics_mode:
+    st.subheader("FREE OFFICIAL NWS GRAPHICS VIDEO")
+    st.info(
+        "Renders animated text/graphics from fetched official NWS records only. "
+        "It does not call Veo and contains no generated weather scenes, fake "
+        "radar, or fabricated observations."
+    )
+    if st.button(
+        "CREATE FREE OFFICIAL-DATA VIDEO",
+        disabled=not weather_matches_selection or not selected_cities or too_many_cities,
+    ):
+        output_dir = Path(mkdtemp(prefix="stormx-official-"))
+        output_path = output_dir / "stormx-official-nws-bulletin.mp4"
+        try:
+            with st.spinner("Rendering official NWS text graphics and verifying MP4..."):
+                video_path = assemble_official_graphics_video(
+                    weather_data,
+                    selected_cities,
+                    output_path,
+                    studio_event,
+                )
+            st.session_state["studio_free_video"] = {
+                "path": str(video_path),
+                "locations": tuple(selected_cities),
+                "event": studio_event,
+                "retrieved_at": weather_data["retrieved_at"],
+            }
+        except (VideoAssemblyError, OSError, TypeError, ValueError) as error:
+            st.error(f"Official-data video export failed: {error}")
+
+    free_video = st.session_state.get("studio_free_video")
+    if free_video:
+        if (
+            free_video["locations"] != tuple(selected_cities)
+            or free_video["event"] != studio_event
+            or not weather_matches_selection
+            or free_video["retrieved_at"] != weather_data.get("retrieved_at")
+        ):
+            st.info("Fetch current official data and render again for this selection.")
+        elif Path(free_video["path"]).is_file():
+            st.video(free_video["path"])
+            st.download_button(
+                "DOWNLOAD FREE OFFICIAL NWS MP4",
+                data=Path(free_video["path"]).read_bytes(),
+                file_name="stormx-official-nws-bulletin-2026-12-31.mp4",
+                mime="video/mp4",
+            )
 else:
     st.subheader("REAL AI SCENE GENERATION")
     st.warning(
