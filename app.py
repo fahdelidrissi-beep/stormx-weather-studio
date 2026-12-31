@@ -30,6 +30,7 @@ from video_generator import (
     build_scene_prompts,
     generate_scene,
 )
+from media_studio import render_media_studio
 
 st.set_page_config(
     page_title="StormX Weather Studio",
@@ -48,6 +49,36 @@ h1, h2, h3, p {
 }
 </style>
 """, unsafe_allow_html=True)
+
+st.session_state.setdefault("stormx_section", "weather")
+weather_nav, video_nav = st.columns(2)
+with weather_nav:
+    if st.button(
+        "🌦️ STORMX WEATHER DASHBOARD",
+        type="primary" if st.session_state["stormx_section"] == "weather" else "secondary",
+        use_container_width=True,
+        key="nav-weather",
+    ):
+        st.session_state["stormx_section"] = "weather"
+        st.rerun()
+with video_nav:
+    if st.button(
+        "🎬 STORMX VIDEO PRODUCTION STUDIO",
+        type="primary" if st.session_state["stormx_section"] == "video" else "secondary",
+        use_container_width=True,
+        key="nav-video",
+    ):
+        st.session_state["stormx_section"] = "video"
+        st.rerun()
+
+if st.session_state["stormx_section"] == "video":
+    st.title("🎬 STORMX VIDEO PRODUCTION STUDIO")
+    st.caption(
+        "Upload Google Flow scenes, ElevenLabs narration, and an episode cover "
+        "to build, review, and export a synchronized production."
+    )
+    render_media_studio()
+    st.stop()
 
 st.title("🌩️ STORMX WEATHER STUDIO")
 st.caption("UNITED STATES | OFFICIAL WEATHER INTELLIGENCE")
@@ -172,7 +203,7 @@ st.divider()
 st.caption("STORMX | Official weather information | NOAA / NWS")
 
 st.divider()
-st.header("🎥 STORMX VIDEO PRODUCTION STUDIO")
+st.header("🎥 NWS WEATHER VIDEO WORKFLOW")
 st.caption(
     "Official NWS information drives the copy. Generated imagery is illustrative "
     "and is never presented as live radar or an observation."
